@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<title>Aleasy Stock</title>
+<meta name="theme-color" content="#7c3aed">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f4f2f8;color:#222;padding-bottom:80px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));box-shadow:0 2px 10px rgba(124,58,237,.3)}
+header h1{margin:0 auto;font-size:18px;display:flex;align-items:center;gap:8px;max-width:560px}
+main{max-width:560px;margin:0 auto;padding:14px 12px 100px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #e5e0ef;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;border:0;background:none;padding:8px 0 6px;font-size:11px;color:#8a8699;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-weight:600;font-family:inherit}
+.tab .ti{font-size:20px}
+.tab.activo{color:#7c3aed}
+#fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:#7c3aed;color:#fff;border:0;font-size:30px;line-height:1;box-shadow:0 6px 16px rgba(124,58,237,.45);z-index:25;display:none;cursor:pointer}
+#fab.visible{display:flex;align-items:center;justify-content:center}
+.buscador{margin-bottom:10px}
+input,select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid #ddd6ea;font-size:16px;background:#fbfaff;color:#222;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+.lista{display:flex;flex-direction:column;gap:10px}
+.prod{display:flex;gap:10px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,.06);align-items:center;border-left:4px solid transparent}
+.prod.bajo{border-left-color:#f59e0b}
+.prod.agotado{border-left-color:#ef4444;opacity:.85}
+.thumb{width:64px;height:64px;border-radius:10px;background:#f1edf9;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.pinfo{flex:1;min-width:0}
+.pcod{font-size:11px;font-weight:700;color:#7c3aed;letter-spacing:.5px}
+.pnom{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcat{font-size:12px;color:#8a8699}
+.pprecios .venta{font-weight:700;color:#111}
+.pprecios .costo{font-size:12px;color:#8a8699}
+.pstock{font-size:12px;color:#444;margin-top:2px}
+.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;margin-left:4px}
+.badge.naranja{background:#fef3c7;color:#b45309}
+.badge.rojo{background:#fee2e2;color:#b91c1c}
+.pacc{display:flex;flex-direction:column;gap:6px;flex:none}
+.ico{border:0;background:#f1edf9;border-radius:8px;width:34px;height:34px;font-size:15px;cursor:pointer;line-height:1}
+.alerta{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:10px 12px;border-radius:12px;font-size:13px;margin-bottom:10px}
+.contador{font-size:12px;color:#8a8699;margin:8px 2px 6px}
+.vacio{text-align:center;padding:36px 16px;color:#8a8699}
+.vacio-ico{font-size:44px;margin-bottom:8px}
+.mini{font-size:12px;color:#8a8699}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.lbl{display:block;font-size:12px;font-weight:600;color:#55506a;margin:10px 0 4px}
+.fila{display:flex;gap:10px;align-items:flex-end}
+.fila2{display:flex;gap:10px}
+.fila2>div{flex:1;min-width:0}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-primario{background:#7c3aed;color:#fff}
+.btn-exito{background:#16a34a;color:#fff}
+.btn-rojo{background:#ef4444;color:#fff}
+.btn-gris{background:#ece8f4;color:#3b3552}
+.btn-chico{padding:8px 12px;font-size:12px;border-radius:10px}
+.btn-bloque{width:100%;margin-top:10px}
+.ajuste-btn{width:100%;text-align:left;margin-bottom:10px;padding:14px;font-size:14px}
+.sec{font-size:15px;margin:16px 4px 8px;color:#3b3552}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.modal.abierto{display:flex}
+.modal-caja{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;animation:subir .2s ease}
+@keyframes subir{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.modal-caja h3{margin:0 0 6px;font-size:17px}
+.modal-btns{display:flex;gap:10px;margin-top:16px}
+.modal-btns .btn{flex:1}
+.modal-txt{font-size:14px;color:#555}
+.toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-90px);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:200;transition:transform .25s,opacity .25s;opacity:0;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.error{background:#b91c1c}
+.toast.ok{background:#166534}
+.foto-zona{display:flex;gap:12px;align-items:flex-end;margin-bottom:4px}
+.foto-prev{width:92px;height:92px;border-radius:12px;background:#f1edf9;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex:none;border:1px dashed #cbbfe6;text-align:center;font-size:20px;color:#8a8699}
+.foto-prev img{width:100%;height:100%;object-fit:cover}
+.oculto{display:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.stat{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.stat .s-val{font-size:17px;font-weight:800;color:#111}
+.stat .s-lbl{font-size:11px;color:#8a8699;margin-top:2px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.bar-val{font-size:9px;color:#8a8699;height:14px;white-space:nowrap}
+.bar{width:100%;max-width:34px;background:linear-gradient(180deg,#a855f7,#7c3aed);border-radius:6px 6px 0 0}
+.bar.cero{background:#e5e0ef}
+.bar-lbl{font-size:10px;color:#8a8699;margin-top:4px;height:14px}
+.alerta-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0ecf7;font-size:13px}
+.alerta-item:last-child{border-bottom:0}
+.cline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0ecf7}
+.cright{display:flex;align-items:center;gap:8px;flex:none}
+.total{display:flex;justify-content:space-between;font-size:15px;margin-top:10px}
+.venta{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.vfila{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vtotal{font-weight:800;color:#16a34a}
+details summary{font-size:12px;color:#7c3aed;cursor:pointer;margin:6px 0}
+.vitems{margin:4px 0 8px 18px;padding:0;font-size:12px;color:#555}
+.alinea-centro{text-align:center}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.uchip{font-size:11px;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:20px;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.auth{max-width:400px;margin:24px auto;padding:0 4px}
+.auth h2{font-size:20px;margin:0 0 4px}
+.auth .card{padding:18px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:14px}
+.auth-tabs .btn{flex:1}
+.auth-tabs .btn.activo{background:#7c3aed;color:#fff}
+.auth-msg{font-size:13px;color:#b91c1c;margin-top:10px;min-height:18px}
+.auth .mini{margin-top:12px;text-align:center}
+.codigo{font-size:26px;letter-spacing:6px;font-weight:800;text-align:center;background:#f4f2f8;border-radius:12px;padding:10px;margin:8px 0}
+.credito{text-align:center;font-size:11px;color:#a29db3;padding:18px 0 26px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.chip{border:1px solid #ddd6ea;background:#fff;color:#55506a;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;font-family:inherit}
+.chip.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.filtros{display:flex;gap:8px;margin-bottom:8px}
+.filtros select{font-size:14px;padding:9px 10px}
+.cot{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.cot .estado{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#ede9fe;color:#6d28d9}
+.cot .estado.pagada{background:#dcfce7;color:#15803d}
+.cot .estado.vencida{background:#fee2e2;color:#b91c1c}
+.cat-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-item{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;flex-direction:column}
+.cat-item .ci-img{height:120px;background:#f1edf9;display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+.cat-item .ci-img img{width:100%;height:100%;object-fit:cover}
+.cat-item .ci-info{padding:8px 9px 10px}
+.cat-item .ci-nom{font-size:13px;font-weight:700;line-height:1.25;margin-bottom:2px}
+.cat-item .ci-precio{font-size:14px;font-weight:800;color:#7c3aed}
+.cat-item .ci-meta{font-size:11px;color:#8a8699}
+.cat-item .ci-var{font-size:11px;color:#55506a;margin-top:3px}
+.link-caja{display:flex;gap:8px;margin-top:8px}
+.link-caja input{font-size:13px;padding:9px 10px}
+.var-tag{display:inline-block;font-size:10px;background:#f1edf9;color:#6d28d9;border-radius:6px;padding:1px 6px;margin:2px 3px 0 0;font-weight:600}
+.escanea{font-size:44px;text-align:center;padding:26px 0;color:#8a8699}
+@media print{.tabs,#fab,header,.no-print{display:none!important}body{background:#fff;padding:0}main{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<header><h1>🛍️ Aleasy Stock</h1><span id="userChip" class="uchip"></span></header>
+<main id="view"></main>
+<button id="fab" aria-label="Agregar producto">+</button>
+<nav class="tabs">
+<button class="tab activo" data-tab="inventario"><span class="ti">📦</span>Inventario</button>
+<button class="tab" data-tab="ventas"><span class="ti">🛒</span>Ventas</button>
+<button class="tab" data-tab="cotizaciones"><span class="ti">🧾</span>Cotizar</button>
+<button class="tab" data-tab="catalogo"><span class="ti">🛍️</span>Catálogo</button>
+<button class="tab" data-tab="resumen"><span class="ti">📊</span>Resumen</button>
+<button class="tab" data-tab="ajustes"><span class="ti">⚙️</span>Ajustes</button>
+</nav>
+<div id="modal" class="modal"></div>
+<div id="toast" class="toast"></div>
+<script>
+(function () {
+'use strict';
+
+/* ===== Utilidades ===== */
+const KEY = 'aleasyStock_v1';
+const SKEY = 'aleasyStock_sesion';
+const API = '/api';
+let sesion = null, modoServidor = false, authModo = 'login', revLocal = 0, origenCliente = 'c' + Math.random().toString(36).slice(2, 8), sse = null, tSync = null;
+try { sesion = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { sesion = null; }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function money(n) {
+  n = Number(n) || 0;
+  return 'S/ ' + n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fechaHora(ts) {
+  return new Date(ts).toLocaleString('es-PE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function toast(msg, tipo) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (tipo || '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.className = 'toast'; }, 2800);
+}
+
+/* ===== Estado ===== */
+function cargar() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.productos) && Array.isArray(d.ventas)) return d;
+    }
+  } catch (e) { console.warn('No se pudo leer localStorage', e); }
+  return { productos: [], ventas: [] };
+}
+let baseServidor = { productos: [], ventas: [] };
+function guardar() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { toast('No se pudo guardar (memoria llena). Usa fotos más pequeñas.', 'error'); }
+  if (modoServidor && sesion) { clearTimeout(tSync); tSync = setTimeout(sincronizar, 350); }
+}
+async function api(ruta, metodo, cuerpo, token) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
+  let r;
+  try {
+    r = await fetch(API + ruta, {
+      method: metodo || 'GET',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, (token || (sesion && sesion.token)) ? { Authorization: 'Bearer ' + (token || sesion.token) } : {}),
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
+    });
+  } catch (e) {
+    const err = new Error('sin-servidor');
+    err.sinServidor = true;
+    throw err;
+  } finally { if (timer) clearTimeout(timer); }
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.error || 'Error de conexión');
+  return d;
+}
+function aplicarRemoto(d) {
+  state = { productos: d.productos || [], ventas: d.ventas || [] };
+  baseServidor = JSON.parse(JSON.stringify(state));
+  revLocal = d.rev || revLocal;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+async function sincronizar() {
+  if (!modoServidor || !sesion) return;
+  try {
+    const d = await api('/datos', 'PUT', { productos: state.productos, ventas: state.ventas, base: baseServidor, cliente: origenCliente });
+    revLocal = d.rev || revLocal;
+    baseServidor = JSON.parse(JSON.stringify({ productos: d.productos, ventas: d.ventas }));
+    // si otro teléfono cambió algo a la vez, reflejarlo
+    if (JSON.stringify(d.productos) !== JSON.stringify(state.productos) || JSON.stringify(d.ventas) !== JSON.stringify(state.ventas)) {
+      state = { productos: d.productos, ventas: d.ventas };
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    }
+  } catch (e) {
+    if (e.sinServidor) { modoServidor = false; sesion = null; try { localStorage.removeItem(SKEY); } catch (x) {} render(); toast('Sin conexión al servidor: sigues en modo local 💾'); return; }
+    toast('No se pudo guardar en el servidor: ' + e.message, 'error');
+  }
+}
+function conectarSSE() {
+  if (!sesion || !window.EventSource) return;
+  if (sse) { try { sse.close(); } catch (e) {} }
+  sse = new EventSource(API + '/eventos?token=' + encodeURIComponent(sesion.token));
+  sse.addEventListener('cambio', async ev => {
+    let d; try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (d.origen === origenCliente) return;
+    if (d.origen === 'inicio') return;
+    if ((d.rev || 0) <= revLocal) return;
+    try {
+      const r = await api('/datos', 'GET');
+      if ((r.rev || 0) <= revLocal) return;
+      aplicarRemoto(r);
+      render();
+      toast('🔄 Stock actualizado por otro teléfono', 'ok');
+    } catch (e) {}
+  });
+  sse.onerror = () => { /* el navegador reconecta solo */ };
+}
+let state = cargar();
+let tab = 'inventario';
+let busqueda = '';
+let carrito = [];
+let fotoTemp = '';
+let cotItems = [];
+let filtroCat = { color: '', talla: '', pres: '' };
+let catBusq = '';
+let confirmCb = null;
+
+/* ===== Modal ===== */
+const modalEl = document.getElementById('modal');
+function abrirModal(html) {
+  modalEl.innerHTML = '<div class="modal-caja">' + html + '</div>';
+  modalEl.classList.add('abierto');
+}
+function cerrarModal() {
+  modalEl.classList.remove('abierto');
+  modalEl.innerHTML = '';
+  fotoTemp = '';
+  confirmCb = null;
+}
+modalEl.addEventListener('click', e => { if (e.target === modalEl) cerrarModal(); });
+function confirmar(msg, cb) {
+  confirmCb = cb;
+  abrirModal(
+    '<h3>¿Seguro?</h3>' +
+    '<p class="modal-txt">' + esc(msg) + '</p>' +
+    '<div class="modal-btns">' +
+      '<button type="button" class="btn btn-gris" id="c-no">Cancelar</button>' +
+      '<button type="button" class="btn btn-rojo" id="c-si">Sí, continuar</button>' +
+    '</div>'
+  );
+  document.getElementById('c-no').onclick = () => { cerrarModal(); };
+  document.getElementById('c-si').onclick = () => {
+    const f = confirmCb;
+    cerrarModal();
+    if (f) f();
+  };
+}
+
+/* ===== Consultas ===== */
+function prodPorId(id) { return state.productos.find(p => p.id === id); }
+function estadoStock(p) {
+  if (p.stock <= 0) return 'agotado';
+  if (p.stock < p.stockMin) return 'bajo';
+  return 'ok';
+}
+function variantesDe(p) {
+  const v = p.variantes || {};
+  return {
+    colores: Array.isArray(v.colores) ? v.colores : [],
+    tallas: Array.isArray(v.tallas) ? v.tallas : [],
+    presentaciones: Array.isArray(v.presentaciones) ? v.presentaciones : []
+  };
+}
+function listaUnica(arr) {
+  const out = [];
+  arr.forEach(x => { const t = String(x || '').trim(); if (t && !out.some(y => y.toLowerCase() === t.toLowerCase())) out.push(t); });
+  return out;
+}
+function todosValores(campo) {
+  const out = [];
+  state.productos.forEach(p => { variantesDe(p)[campo].forEach(x => out.push(x)); });
+  return listaUnica(out).sort((a, b) => a.localeCompare(b, 'es'));
+}
+function totalCarrito() {
+  return carrito.reduce((s, c) => { const p = prodPorId(c.id); return s + (p ? p.precio * c.cantidad : 0); }, 0);
+}
+
+/* ===== Fotos ===== */
+function comprimirFoto(file, cb) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 480;
+      let w = img.width, h = img.height;
+      if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = () => toast('No se pudo leer la imagen', 'error');
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+
+/* ===== Inventario ===== */
+function renderInventario() {
+  const q = busqueda.trim().toLowerCase();
+  const prods = state.productos.filter(p =>
+    !q || (p.nombre + ' ' + p.codigo + ' ' + (p.categoria || '') + ' ' + (p.barras || '') + ' ' + variantesDe(p).colores.join(' ') + ' ' + variantesDe(p).tallas.join(' ')).toLowerCase().includes(q)
+  );
+  const bajos = state.productos.filter(p => estadoStock(p) !== 'ok');
+  let html = '';
+  if (bajos.length) {
+    html += '<div class="alerta">⚠️ ' + bajos.length + ' modelo' + (bajos.length > 1 ? 's' : '') +
+      ' con stock bajo o agotado. Revisa la pestaña <b>Resumen</b>.</div>';
+  }
+  html += '<div class="buscador"><input id="buscar" type="search" placeholder="🔍 Buscar por código, nombre o color…" value="' + esc(busqueda) + '"></div>';
+  if (!state.productos.length) {
+    html += '<div class="vacio"><div class="vacio-ico">🛍️</div><p>Todavía no tienes productos registrados.</p>' +
+      '<p class="mini">Toca el botón <b>+</b> para añadir tu primer producto, o carga los datos de ejemplo en <b>Ajustes</b>.</p></div>';
+  } else if (!prods.length) {
+    html += '<div class="vacio"><div class="vacio-ico">🔎</div><p>No se encontraron modelos con esa búsqueda.</p></div>';
+  } else {
+    html += '<div class="contador">' + prods.length + ' modelo' + (prods.length > 1 ? 's' : '') + '</div><div class="lista">';
+    prods.forEach(p => {
+      const est = estadoStock(p);
+      const foto = p.foto ? '<img src="' + p.foto + '" alt="' + esc(p.nombre) + '">' : '🛍️';
+      let badge = '';
+      if (est === 'agotado') badge = '<span class="badge rojo">AGOTADO</span>';
+      else if (est === 'bajo') badge = '<span class="badge naranja">STOCK BAJO</span>';
+      html += '<div class="prod ' + (est === 'ok' ? '' : est) + '">' +
+        '<div class="thumb">' + foto + '</div>' +
+        '<div class="pinfo">' +
+          '<div class="pcod">' + esc(p.codigo) + '</div>' +
+          '<div class="pnom">' + esc(p.nombre) + '</div>' +
+          (p.categoria ? '<div class="pcat">' + esc(p.categoria) + '</div>' : '') +
+          '<div class="pprecios"><span class="venta">' + money(p.precio) + '</span> <span class="costo">· costo ' + money(p.costo) + '</span></div>' +
+          '<div class="pstock">📦 ' + p.stock + ' en almacén <span class="mini">(mín. ' + p.stockMin + ')</span>' + badge + '</div>' +
+        '</div>' +
+        '<div class="pacc">' +
+          '<button class="ico" data-editar="' + p.id + '" title="Editar">✏️</button>' +
+          '<button class="ico" data-eliminar="' + p.id + '" title="Eliminar">🗑️</button>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+  }
+  return html;
+}
+
+function abrirFormProducto(id) {
+  const p = id ? prodPorId(id) : null;
+  fotoTemp = p && p.foto ? p.foto : '';
+  const prev = fotoTemp ? '<img src="' + fotoTemp + '" alt="foto">' : '📷<br><span class="mini">Agregar foto</span>';
+  abrirModal(
+    '<h3>' + (p ? 'Editar modelo' : 'Nuevo modelo') + '</h3>' +
+    '<div class="foto-zona">' +
+      '<div class="foto-prev" id="fotoPrev">' + prev + '</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<input type="file" id="fotoInput" accept="image/*" capture="environment" class="oculto">' +
+        '<button type="button" class="btn btn-gris btn-chico" id="btnFoto">📸 Tomar / elegir foto</button>' +
+        '<button type="button" class="btn btn-gris btn-chico" id="btnQuitarFoto" style="margin-top:6px">Quitar foto</button>' +
+      '</div>' +
+    '</div>' +
+    '<label class="lbl">Código *</label>' +
+    '<input id="fCodigo" type="text" placeholder="Ej: CAR-001" value="' + esc(p ? p.codigo : '') + '">' +
+    '<label class="lbl">Nombre / modelo *</label>' +
+    '<input id="fNombre" type="text" placeholder="Ej: Tote lila" value="' + esc(p ? p.nombre : '') + '">' +
+    '<label class="lbl">Color o material</label>' +
+    '<input id="fCategoria" type="text" placeholder="Ej: Cuero sintético negro" value="' + esc(p ? (p.categoria || '') : '') + '">' +
+    '<label class="lbl">Colores (separados por coma)</label>' +
+    '<input id="fColores" type="text" placeholder="Ej: Negro, Lila, Fucsia" value="' + esc(p ? variantesDe(p).colores.join(', ') : '') + '">' +
+    '<label class="lbl">Tallas (separadas por coma)</label>' +
+    '<input id="fTallas" type="text" placeholder="Ej: S, M, L" value="' + esc(p ? variantesDe(p).tallas.join(', ') : '') + '">' +
+    '<label class="lbl">Presentaciones (separadas por coma)</label>' +
+    '<input id="fPres" type="text" placeholder="Ej: 500 ml, 1 L" value="' + esc(p ? variantesDe(p).presentaciones.join(', ') : '') + '">' +
+    '<label class="lbl">Código de barras (opcional)</label>' +
+    '<div class="fila"><div style="flex:1"><input id="fBarras" type="text" inputmode="numeric" placeholder="Ej: 7751234567890" value="' + esc(p ? (p.barras || '') : '') + '"></div>' +
+    '<button type="button" class="btn btn-gris btn-chico" id="fEscanear">📷</button></div>' +
+    '<div class="fila2">' +
+      '<div><label class="lbl">Precio de costo (S/)</label><input id="fCosto" type="number" inputmode="decimal" min="0" step="0.01" value="' + (p ? p.costo : '') + '"></div>' +
+      '<div><label class="lbl">Precio de venta (S/)</label><input id="fPrecio" type="number" inputmode="decimal" min="0" step="0.01" value="' + (p ? p.precio : '') + '"></div>' +
+    '</div>' +
+    '<div class="fila2">' +
+      '<div><label class="lbl">Cantidad en almacén</label><input id="fStock" type="number" inputmode="numeric" min="0" step="1" value="' + (p ? p.stock : 0) + '"></div>' +
+      '<div><label class="lbl">Avisar si queda menos de</label><input id="fMin" type="number" inputmode="numeric" min="0" step="1" value="' + (p ? p.stockMin : 3) + '"></div>' +
+    '</div>' +
+    '<div class="modal-btns">' +
+      '<button type="button" class="btn btn-gris" id="fCancelar">Cancelar</button>' +
+      '<button type="button" class="btn btn-primario" id="fGuardar">Guardar</button>' +
+    '</div>'
+  );
+  const btnEsc = document.getElementById('fEscanear');
+  if (btnEsc) btnEsc.onclick = () => abrirEscaner(cod => { const el = document.getElementById('fBarras'); if (el) el.value = cod; });
+  const inputFoto = document.getElementById('fotoInput');
+  const prevEl = document.getElementById('fotoPrev');
+  const pedirFoto = () => inputFoto.click();
+  document.getElementById('btnFoto').onclick = pedirFoto;
+  prevEl.onclick = pedirFoto;
+  document.getElementById('btnQuitarFoto').onclick = () => { fotoTemp = ''; prevEl.innerHTML = '📷<br><span class="mini">Agregar foto</span>'; };
+  inputFoto.onchange = () => {
+    const f = inputFoto.files && inputFoto.files[0];
+    if (!f) return;
+    comprimirFoto(f, data => { fotoTemp = data; prevEl.innerHTML = '<img src="' + data + '" alt="foto">'; });
+  };
+  document.getElementById('fCancelar').onclick = cerrarModal;
+  document.getElementById('fGuardar').onclick = () => {
+    const codigo = document.getElementById('fCodigo').value.trim().toUpperCase();
+    const nombre = document.getElementById('fNombre').value.trim();
+    const categoria = document.getElementById('fCategoria').value.trim();
+    const sep = t => listaUnica(String(t || '').split(',').map(x => x.trim()));
+    const variantes = {
+      colores: sep(document.getElementById('fColores').value),
+      tallas: sep(document.getElementById('fTallas').value),
+      presentaciones: sep(document.getElementById('fPres').value)
+    };
+    const barras = document.getElementById('fBarras').value.trim();
+    const costo = parseFloat(document.getElementById('fCosto').value);
+    const precio = parseFloat(document.getElementById('fPrecio').value);
+    const stock = parseInt(document.getElementById('fStock').value, 10);
+    const stockMin = parseInt(document.getElementById('fMin').value, 10);
+    if (!codigo) return toast('El código es obligatorio', 'error');
+    if (!nombre) return toast('El nombre es obligatorio', 'error');
+    if (state.productos.some(x => x.codigo.toUpperCase() === codigo && x.id !== id)) return toast('Ya existe un modelo con ese código', 'error');
+    if (barras && state.productos.some(x => (x.barras || '') === barras && x.id !== id)) return toast('Ese código de barras ya está en otro producto', 'error');
+    if (!(costo >= 0)) return toast('Ingresa un precio de costo válido', 'error');
+    if (!(precio >= 0)) return toast('Ingresa un precio de venta válido', 'error');
+    if (!(stock >= 0)) return toast('La cantidad en almacén debe ser 0 o más', 'error');
+    if (!(stockMin >= 0)) return toast('El aviso debe ser 0 o más', 'error');
+    if (p) {
+      Object.assign(p, { codigo, nombre, categoria, costo, precio, stock, stockMin, foto: fotoTemp, variantes, barras });
+      toast('Modelo actualizado ✅', 'ok');
+    } else {
+      state.productos.push({ id: uid(), codigo, nombre, categoria, costo, precio, stock, stockMin, foto: fotoTemp, variantes, barras, creado: Date.now() });
+      toast('Modelo agregado ✅', 'ok');
+    }
+    guardar();
+    cerrarModal();
+    render();
+  };
+}
+
+function eliminarProducto(id) {
+  const p = prodPorId(id);
+  if (!p) return;
+  confirmar('Se eliminará el modelo ' + p.codigo + ' - ' + p.nombre + '. Las ventas ya registradas no se borran.', () => {
+    state.productos = state.productos.filter(x => x.id !== id);
+    carrito = carrito.filter(c => c.id !== id);
+    guardar();
+    toast('Modelo eliminado');
+    render();
+  });
+}
+
+/* ===== Ventas ===== */
+function renderVentas() {
+  const hoy = new Date().toDateString();
+  const ventas = state.ventas.slice().sort((a, b) => b.fecha - a.fecha);
+  let html = '<div class="card">';
+  if (!state.productos.length) {
+    html += '<p class="mini">Primero agrega modelos en la pestaña <b>Inventario</b>.</p>';
+  } else {
+    const opts = state.productos.map(p => '<option value="' + p.id + '">' + esc(p.codigo + ' · ' + p.nombre) + ' (' + p.stock + ')</option>').join('');
+    html += '<label class="lbl" style="margin-top:0">Modelo</label>' +
+      '<select id="selProd"><option value="">— Elige un modelo —</option>' + opts + '</select>' +
+      '<div class="fila">' +
+        '<div style="flex:1"><label class="lbl">Cantidad</label><input id="inpCant" type="number" inputmode="numeric" min="1" step="1" value="1"></div>' +
+        '<button type="button" class="btn btn-primario" id="btnAgregar">Agregar</button>' +
+      '</div>';
+  }
+  if (carrito.length) {
+    html += '<div style="margin-top:12px">';
+    carrito.forEach((c, i) => {
+      const p = prodPorId(c.id);
+      if (!p) return;
+      html += '<div class="cline">' +
+        '<div><b>' + esc(p.nombre) + '</b><div class="mini">' + esc(p.codigo) + ' · ' + c.cantidad + ' × ' + money(p.precio) + '</div></div>' +
+        '<div class="cright"><b>' + money(p.precio * c.cantidad) + '</b>' +
+        '<button type="button" class="ico" data-quitar="' + i + '">✕</button></div>' +
+      '</div>';
+    });
+    html += '</div><div class="total"><span>Total</span><b>' + money(totalCarrito()) + '</b></div>' +
+      '<button type="button" class="btn btn-exito btn-bloque" id="btnRegistrar">✅ Registrar venta</button>';
+  }
+  html += '</div>';
+  html += '<h2 class="sec">🧾 Historial de ventas</h2>';
+  if (!ventas.length) {
+    html += '<div class="vacio"><div class="vacio-ico">🧾</div><p>Aún no hay ventas registradas.</p></div>';
+  } else {
+    ventas.forEach(v => {
+      const items = v.items.map(it => '<li>' + esc(it.codigo) + ' · ' + esc(it.nombre) + ' — ' + it.cantidad + ' × ' + money(it.precio) + '</li>').join('');
+      html += '<div class="venta">' +
+        '<div class="vfila"><div><b class="vtotal">' + money(v.total) + '</b>' +
+        '<div class="mini">' + fechaHora(v.fecha) + (new Date(v.fecha).toDateString() === hoy ? ' · Hoy' : '') + '</div></div>' +
+        '<button type="button" class="btn btn-gris btn-chico" data-anular="' + v.id + '">Anular</button></div>' +
+        '<details><summary>Ver detalle (' + v.items.length + ')</summary><ul class="vitems">' + items + '</ul></details>' +
+      '</div>';
+    });
+  }
+  return html;
+}
+
+function registrarVenta() {
+  if (!carrito.length) return;
+  for (const c of carrito) {
+    const p = prodPorId(c.id);
+    if (!p || c.cantidad > p.stock) return toast('Stock insuficiente para ' + (p ? p.nombre : 'un modelo'), 'error');
+  }
+  const items = carrito.map(c => {
+    const p = prodPorId(c.id);
+    return { id: p.id, codigo: p.codigo, nombre: p.nombre, precio: p.precio, cantidad: c.cantidad };
+  });
+  items.forEach(it => { prodPorId(it.id).stock -= it.cantidad; });
+  const venta = { id: uid(), fecha: Date.now(), total: items.reduce((s, it) => s + it.precio * it.cantidad, 0), items };
+  state.ventas.push(venta);
+  carrito = [];
+  guardar();
+  toast('Venta registrada: ' + money(venta.total) + ' ✅', 'ok');
+  const bajos = state.productos.filter(p => estadoStock(p) !== 'ok');
+  if (bajos.length) toast('⚠️ ' + bajos.length + ' modelo(s) con stock bajo');
+  render();
+}
+
+function anularVenta(id) {
+  const v = state.ventas.find(x => x.id === id);
+  if (!v) return;
+  confirmar('Se anulará la venta de ' + money(v.total) + ' y se devolverá la cantidad al almacén.', () => {
+    v.items.forEach(it => { const p = prodPorId(it.id); if (p) p.stock += it.cantidad; });
+    state.ventas = state.ventas.filter(x => x.id !== id);
+    guardar();
+    toast('Venta anulada; stock devuelto');
+    render();
+  });
+}
+
+/* ===== Resumen ===== */
+function renderResumen() {
+  const hoy = new Date().toDateString();
+  let valCosto = 0, valVenta = 0, unidades = 0;
+  state.productos.forEach(p => { valCosto += p.costo * p.stock; valVenta += p.precio * p.stock; unidades += p.stock; });
+  const ventasHoy = state.ventas.filter(v => new Date(v.fecha).toDateString() === hoy);
+  const totalHoy = ventasHoy.reduce((s, v) => s + v.total, 0);
+  let gananciaHoy = 0;
+  ventasHoy.forEach(v => v.items.forEach(it => {
+    const p = prodPorId(it.id);
+    const costo = p ? p.costo : 0;
+    gananciaHoy += (it.precio - costo) * it.cantidad;
+  }));
+  const bajos = state.productos.filter(p => estadoStock(p) !== 'ok');
+  let html = '<div class="stats">' +
+    '<div class="stat"><div class="s-val">' + money(valVenta) + '</div><div class="s-lbl">Valor del inventario (venta)</div></div>' +
+    '<div class="stat"><div class="s-val">' + money(valCosto) + '</div><div class="s-lbl">Valor del inventario (costo)</div></div>' +
+    '<div class="stat"><div class="s-val" style="color:#16a34a">' + money(totalHoy) + '</div><div class="s-lbl">Vendido hoy (' + ventasHoy.length + ' venta' + (ventasHoy.length === 1 ? '' : 's') + ')</div></div>' +
+    '<div class="stat"><div class="s-val">' + money(gananciaHoy) + '</div><div class="s-lbl">Ganancia estimada hoy</div></div>' +
+    '<div class="stat"><div class="s-val">' + unidades + '</div><div class="s-lbl">Unidades en almacén</div></div>' +
+    '<div class="stat"><div class="s-val" style="color:' + (bajos.length ? '#b45309' : '#16a34a') + '">' + bajos.length + '</div><div class="s-lbl">Modelos con stock bajo</div></div>' +
+  '</div>';
+
+  // Gráfico últimos 7 días
+  const dias = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    dias.push({ d, total: 0 });
+  }
+  state.ventas.forEach(v => {
+    const f = new Date(v.fecha); f.setHours(0, 0, 0, 0);
+    const dia = dias.find(x => x.d.getTime() === f.getTime());
+    if (dia) dia.total += v.total;
+  });
+  const max = Math.max(1, ...dias.map(x => x.total));
+  const nombres = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+  html += '<div class="card"><h3 style="margin:0 0 8px;font-size:14px">📈 Ventas últimos 7 días</h3><div class="bars">';
+  dias.forEach(x => {
+    const h = Math.round((x.total / max) * 110);
+    html += '<div class="bar-col">' +
+      '<div class="bar-val">' + (x.total ? Math.round(x.total) : '') + '</div>' +
+      '<div class="bar' + (x.total ? '' : ' cero') + '" style="height:' + Math.max(h, 3) + 'px"></div>' +
+      '<div class="bar-lbl">' + nombres[x.d.getDay()] + '</div>' +
+    '</div>';
+  });
+  html += '</div></div>';
+
+  // Alertas
+  html += '<div class="card"><h3 style="margin:0 0 6px;font-size:14px">🔔 Alertas de stock</h3>';
+  if (!bajos.length) {
+    html += '<p class="mini">Todo bien: ningún modelo está por debajo de su mínimo. 👍</p>';
+  } else {
+    bajos.forEach(p => {
+      const est = estadoStock(p);
+      html += '<div class="alerta-item"><div><b>' + esc(p.nombre) + '</b><div class="mini">' + esc(p.codigo) + ' · quedan ' + p.stock + ' (aviso con menos de ' + p.stockMin + ')</div></div>' +
+        '<span class="badge ' + (est === 'agotado' ? 'rojo' : 'naranja') + '">' + (est === 'agotado' ? 'AGOTADO' : 'BAJO') + '</span></div>';
+    });
+  }
+  html += '</div>';
+  html += '<p class="credito">Creado por Alekiix</p>';
+  return html;
+}
+
+/* ===== Ajustes ===== */
+function renderAjustes() {
+  return '<div class="card">' +
+    '<h3 style="margin:0 0 8px;font-size:15px">💾 Respaldo de datos</h3>' +
+    '<button type="button" class="btn btn-gris ajuste-btn" id="btnExportar">⬇️ Exportar datos (JSON)</button>' +
+    '<button type="button" class="btn btn-gris ajuste-btn" id="btnImportar">⬆️ Importar datos</button>' +
+    '<input type="file" id="fileImport" accept="application/json,.json" class="oculto">' +
+    '<button type="button" class="btn btn-primario ajuste-btn" id="btnDemo">✨ Cargar datos de ejemplo</button>' +
+    '<button type="button" class="btn btn-rojo ajuste-btn" id="btnBorrar" style="margin-bottom:0">🗑️ Borrar todos los datos</button>' +
+  '</div>' +
+  (modoServidor && sesion ? '<div class="card"><h3 style="margin:0 0 8px;font-size:15px">👥 Compartir cuenta</h3>' +
+    '<p class="mini" style="margin:0 0 6px">Otra persona con su propia cuenta puede escribir este código en Ajustes y trabajar sobre el mismo inventario, con el stock en tiempo real.</p>' +
+    '<div class="codigo" id="codigoInv">······</div>' +
+    '<button type="button" class="btn btn-gris ajuste-btn" id="btnCopiarCod">📋 Copiar código</button>' +
+    '<button type="button" class="btn btn-gris ajuste-btn" id="btnNuevoCod">♻️ Generar código nuevo</button>' +
+    '<label class="lbl">Tengo un código de otra cuenta</label>' +
+    '<input id="inpCodigo" type="text" placeholder="Ej: A3F9C2" maxlength="8" autocapitalize="characters">' +
+    '<button type="button" class="btn btn-primario ajuste-btn" id="btnUnirse">🔗 Unirme a esa cuenta</button></div>' : '') +
+  (modoServidor && sesion ? '<div class="card"><h3 style="margin:0 0 8px;font-size:15px">👤 Cuenta</h3><p class="mini" style="margin:0 0 10px">' + esc(sesion.nombre) + ' · ' + esc(sesion.email) + '</p><button type="button" class="btn btn-gris ajuste-btn" id="btnCerrarSesion">🚪 Cerrar sesión</button></div>' : '') +
+  '<p class="mini alinea-centro">' + (modoServidor ? 'Tus datos se guardan en el servidor y se comparten con quienes tengan tu código.' : 'Los datos se guardan solo en este dispositivo. Exporta de vez en cuando para no perderlos.') + '</p>';
+}
+
+function exportarDatos() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'aleasy-stock-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Respaldo descargado ✅', 'ok');
+}
+
+function cargarDemo() {
+  const demo = [
+    { codigo: 'PROD-001', nombre: 'Tote lila', categoria: 'Carteras', costo: 45, precio: 89, stock: 8, stockMin: 3 },
+    { codigo: 'PROD-002', nombre: 'Cruzado fucsia', categoria: 'Carteras', costo: 32, precio: 65, stock: 2, stockMin: 3 },
+    { codigo: 'PROD-003', nombre: 'Mochila mini naranja', categoria: 'Carteras', costo: 38, precio: 75, stock: 0, stockMin: 2 },
+    { codigo: 'PROD-004', nombre: 'Polo algodón negro', categoria: 'Ropa', costo: 22, precio: 45, stock: 12, stockMin: 4 }
+  ];
+  demo.forEach(d => state.productos.push(Object.assign({ id: uid(), foto: '', creado: Date.now() }, d)));
+  guardar();
+  toast('Datos de ejemplo cargados ✨', 'ok');
+  tab = 'inventario';
+  render();
+}
+
+/* ===== Escáner de código de barras ===== */
+function abrirEscaner(cb) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return toast('Este navegador no permite usar la cámara aquí', 'error');
+  }
+  abrirModal('<h3>📷 Escanear código</h3><div class="escanea" id="escZona">Encendiendo cámara…</div>' +
+    '<p class="mini" style="text-align:center">Apunta al código de barras del producto.</p>' +
+    '<div class="modal-btns"><button type="button" class="btn btn-gris" id="escCerrar">Cerrar</button></div>');
+  const zona = document.getElementById('escZona');
+  let stream = null, detector = null, vivo = true;
+  const parar = () => { vivo = false; if (stream) stream.getTracks().forEach(t => t.stop()); };
+  document.getElementById('escCerrar').onclick = () => { parar(); cerrarModal(); };
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(s => {
+    stream = s;
+    if (!('BarcodeDetector' in window)) {
+      zona.innerHTML = '<div style="font-size:14px;color:#555">Tu navegador no detecta códigos automáticamente. Escribe el número a mano.</div>';
+      return;
+    }
+    detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'upc_a', 'upc_e', 'qr_code'] });
+    const video = document.createElement('video');
+    video.setAttribute('playsinline', '');
+    video.style.cssText = 'width:100%;border-radius:12px;max-height:46vh;object-fit:cover;background:#000';
+    video.srcObject = s;
+    zona.innerHTML = '';
+    zona.appendChild(video);
+    video.play();
+    const bucle = async () => {
+      if (!vivo) return;
+      try {
+        const cods = await detector.detect(video);
+        if (cods && cods.length) {
+          const cod = cods[0].rawValue;
+          parar(); cerrarModal();
+          cb(cod);
+          toast('Código leído: ' + cod, 'ok');
+          return;
+        }
+      } catch (e) {}
+      setTimeout(bucle, 320);
+    };
+    bucle();
+  }).catch(() => {
+    zona.innerHTML = '<div style="font-size:14px;color:#b91c1c">No se pudo abrir la cámara. Revisa los permisos o escribe el código a mano.</div>';
+  });
+}
+
+/* ===== Cotizaciones ===== */
+function numCotizacion() {
+  const n = (state.cots || []).length + 1;
+  return 'COT-' + String(n).padStart(4, '0');
+}
+function estadoCot(c) {
+  if (c.estado === 'pagada') return 'pagada';
+  if (c.validez && Date.now() > c.validez) return 'vencida';
+  return 'pendiente';
+}
+function totalCot(c) { return (c.items || []).reduce((s, it) => s + it.precio * it.cantidad, 0); }
+function renderCotizaciones() {
+  let html = '<div class="card"><h3 style="margin:0 0 8px;font-size:15px">🧾 Nueva cotización</h3>';
+  if (!state.productos.length) {
+    html += '<p class="mini">Primero agrega productos en <b>Inventario</b>.</p>';
+  } else {
+    html += '<label class="lbl" style="margin-top:0">Cliente</label><input id="cotCliente" type="text" placeholder="Nombre del cliente">' +
+      '<label class="lbl">Producto</label><select id="cotProd"><option value="">— Elige un producto —</option>' +
+      state.productos.map(p => '<option value="' + p.id + '">' + esc(p.codigo + ' · ' + p.nombre) + ' — ' + money(p.precio) + '</option>').join('') + '</select>' +
+      '<div class="fila"><div style="flex:1"><label class="lbl">Cantidad</label><input id="cotCant" type="number" inputmode="numeric" min="1" step="1" value="1"></div>' +
+      '<button type="button" class="btn btn-primario" id="cotAgregar">Agregar</button></div>';
+    if (cotItems.length) {
+      html += '<div style="margin-top:12px">';
+      cotItems.forEach((c, i) => {
+        const p = prodPorId(c.id);
+        if (!p) return;
+        html += '<div class="cline"><div><b>' + esc(p.nombre) + '</b><div class="mini">' + esc(p.codigo) + ' · ' + c.cantidad + ' × ' + money(c.precio) + '</div></div>' +
+          '<div class="cright"><b>' + money(c.precio * c.cantidad) + '</b><button type="button" class="ico" data-cotquitar="' + i + '">✕</button></div></div>';
+      });
+      const tot = cotItems.reduce((s, c) => s + c.precio * c.cantidad, 0);
+      html += '</div><div class="total"><span>Total</span><b>' + money(tot) + '</b></div>' +
+        '<label class="lbl">Válida por</label><select id="cotValidez"><option value="7">7 días</option><option value="15">15 días</option><option value="30" selected>30 días</option></select>' +
+        '<button type="button" class="btn btn-exito btn-bloque" id="cotGuardar">💾 Guardar cotización</button>';
+    }
+  }
+  html += '</div>';
+  const cots = (state.cots || []).slice().sort((a, b) => b.fecha - a.fecha);
+  html += '<h2 class="sec">📋 Mis cotizaciones</h2>';
+  if (!cots.length) {
+    html += '<div class="vacio"><div class="vacio-ico">🧾</div><p>Aún no hay cotizaciones.</p></div>';
+  } else {
+    cots.forEach(c => {
+      const est = estadoCot(c);
+      const items = (c.items || []).map(it => '<li>' + esc(it.codigo) + ' · ' + esc(it.nombre) + ' — ' + it.cantidad + ' × ' + money(it.precio) + '</li>').join('');
+      html += '<div class="cot"><div class="vfila"><div><b>' + esc(c.numero) + '</b> <span class="estado ' + est + '">' + est.toUpperCase() + '</span>' +
+        '<div class="mini">' + esc(c.cliente || 'Sin cliente') + ' · ' + fechaHora(c.fecha) + '</div>' +
+        '<div><b class="vtotal">' + money(totalCot(c)) + '</b></div></div>' +
+        '<div class="pacc"><button type="button" class="ico" data-cotpdf="' + c.id + '" title="Ver / imprimir">🖨️</button>' +
+        '<button type="button" class="ico" data-cotpagar="' + c.id + '" title="Marcar pagada">✅</button>' +
+        '<button type="button" class="ico" data-cotborrar="' + c.id + '" title="Eliminar">🗑️</button></div></div>' +
+        '<details><summary>Ver detalle (' + (c.items || []).length + ')</summary><ul class="vitems">' + items + '</ul></details></div>';
+    });
+  }
+  return html;
+}
+function guardarCotizacion() {
+  if (!cotItems.length) return toast('Agrega al menos un producto', 'error');
+  const cliente = (document.getElementById('cotCliente').value || '').trim();
+  const dias = parseInt(document.getElementById('cotValidez').value, 10) || 30;
+  if (!state.cots) state.cots = [];
+  const cot = {
+    id: uid(), numero: numCotizacion(), cliente, fecha: Date.now(),
+    validez: Date.now() + dias * 86400000, estado: 'pendiente',
+    items: cotItems.map(c => { const p = prodPorId(c.id); return { id: c.id, codigo: p.codigo, nombre: p.nombre, precio: c.precio, cantidad: c.cantidad }; })
+  };
+  state.cots.push(cot);
+  cotItems = [];
+  guardar();
+  toast('Cotización ' + cot.numero + ' guardada ✅', 'ok');
+  render();
+  setTimeout(() => imprimirCotizacion(cot.id), 300);
+}
+function imprimirCotizacion(id) {
+  const c = (state.cots || []).find(x => x.id === id);
+  if (!c) return;
+  const filas = (c.items || []).map(it => '<tr><td>' + esc(it.codigo) + '</td><td>' + esc(it.nombre) + '</td><td style="text-align:center">' + it.cantidad + '</td><td style="text-align:right">' + money(it.precio) + '</td><td style="text-align:right">' + money(it.precio * it.cantidad) + '</td></tr>').join('');
+  const w = window.open('', '_blank');
+  if (!w) return toast('Permite las ventanas emergentes para imprimir', 'error');
+  w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>' + esc(c.numero) + '</title>' +
+    '<style>body{font-family:system-ui,sans-serif;padding:28px;color:#222;max-width:720px;margin:0 auto}h1{font-size:20px;margin:0 0 2px}h2{font-size:13px;color:#7c3aed;margin:0 0 18px;font-weight:600}' +
+    'table{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}th{text-align:left;border-bottom:2px solid #7c3aed;padding:7px 4px;font-size:11px;text-transform:uppercase;color:#555}' +
+    'td{border-bottom:1px solid #eee;padding:7px 4px}.tot{display:flex;justify-content:space-between;font-size:16px;font-weight:800;margin-top:14px;border-top:2px solid #7c3aed;padding-top:10px}' +
+    '.meta{font-size:12px;color:#555;line-height:1.6}.pie{margin-top:26px;font-size:11px;color:#999;text-align:center;border-top:1px solid #eee;padding-top:10px}</style></head><body>' +
+    '<h1>🛍️ Aleasy Stock</h1><h2>Cotización ' + esc(c.numero) + '</h2>' +
+    '<div class="meta"><b>Cliente:</b> ' + esc(c.cliente || '—') + '<br><b>Fecha:</b> ' + fechaHora(c.fecha) + '<br><b>Válida hasta:</b> ' + fechaHora(c.validez) + '</div>' +
+    '<table><thead><tr><th>Código</th><th>Producto</th><th style="text-align:center">Cant.</th><th style="text-align:right">Precio</th><th style="text-align:right">Subtotal</th></tr></thead><tbody>' + filas + '</tbody></table>' +
+    '<div class="tot"><span>TOTAL</span><span>' + money(totalCot(c)) + '</span></div>' +
+    '<div class="pie">Gracias por tu compra · Precios en soles (S/) · Creado por Alekiix</div>' +
+    '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},350)}<\/scr'+'ipt></body></html>');
+  w.document.close();
+}
+
+/* ===== Catálogo ===== */
+function productosCatalogo() {
+  const q = catBusq.trim().toLowerCase();
+  return state.productos.filter(p => {
+    const v = variantesDe(p);
+    if (q && !(p.nombre + ' ' + p.codigo + ' ' + (p.categoria || '')).toLowerCase().includes(q)) return false;
+    if (filtroCat.color && !v.colores.some(x => x === filtroCat.color)) return false;
+    if (filtroCat.talla && !v.tallas.some(x => x === filtroCat.talla)) return false;
+    if (filtroCat.pres && !v.presentaciones.some(x => x === filtroCat.pres)) return false;
+    return true;
+  });
+}
+function renderCatalogo() {
+  const prods = productosCatalogo();
+  const colores = todosValores('colores'), tallas = todosValores('tallas'), pres = todosValores('presentaciones');
+  let html = '<div class="card"><h3 style="margin:0 0 6px;font-size:15px">🛍️ Mi catálogo virtual</h3>' +
+    '<p class="mini" style="margin:0 0 8px">Genera un link con tus productos y precios para compartir por WhatsApp. Se abre en cualquier teléfono, sin instalar nada.</p>' +
+    '<button type="button" class="btn btn-primario ajuste-btn" id="catGenerar" style="margin-bottom:0">🔗 Generar link para compartir</button>' +
+    '<div id="catLinkZona"></div></div>';
+  html += '<div class="buscador"><input id="catBuscar" type="search" placeholder="🔍 Buscar en el catálogo…" value="' + esc(catBusq) + '"></div>';
+  if (colores.length) {
+    html += '<div class="chips"><button type="button" class="chip' + (filtroCat.color ? '' : ' on') + '" data-fcolor="">Todos los colores</button>' +
+      colores.map(c => '<button type="button" class="chip' + (filtroCat.color === c ? ' on' : '') + '" data-fcolor="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
+  }
+  if (tallas.length) {
+    html += '<div class="chips"><button type="button" class="chip' + (filtroCat.talla ? '' : ' on') + '" data-ftalla="">Todas las tallas</button>' +
+      tallas.map(c => '<button type="button" class="chip' + (filtroCat.talla === c ? ' on' : '') + '" data-ftalla="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
+  }
+  if (pres.length) {
+    html += '<div class="chips"><button type="button" class="chip' + (filtroCat.pres ? '' : ' on') + '" data-fpres="">Todas las presentaciones</button>' +
+      pres.map(c => '<button type="button" class="chip' + (filtroCat.pres === c ? ' on' : '') + '" data-fpres="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
+  }
+  if (!prods.length) {
+    html += '<div class="vacio"><div class="vacio-ico">🛍️</div><p>No hay productos que coincidan.</p></div>';
+  } else {
+    html += '<div class="cat-grid">';
+    prods.forEach(p => {
+      const v = variantesDe(p);
+      const tags = [].concat(v.colores, v.tallas, v.presentaciones).slice(0, 4).map(x => '<span class="var-tag">' + esc(x) + '</span>').join('');
+      html += '<div class="cat-item"><div class="ci-img">' + (p.foto ? '<img src="' + p.foto + '" alt="' + esc(p.nombre) + '">' : '🛍️') + '</div>' +
+        '<div class="ci-info"><div class="ci-nom">' + esc(p.nombre) + '</div><div class="ci-precio">' + money(p.precio) + '</div>' +
+        '<div class="ci-meta">' + esc(p.codigo) + (p.stock > 0 ? ' · disponible' : ' · agotado') + '</div>' +
+        (tags ? '<div class="ci-var">' + tags + '</div>' : '') + '</div></div>';
+    });
+    html += '</div>';
+  }
+  return html;
+}
+function generarLinkCatalogo() {
+  const datos = state.productos.map(p => ({
+    n: p.nombre, c: p.codigo, pr: p.precio, f: p.foto || '', s: p.stock > 0 ? 1 : 0,
+    v: variantesDe(p)
+  }));
+  const json = JSON.stringify({ t: (state.ajustes && state.ajustes.tienda) || 'Mi catálogo', p: datos });
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  const url = location.origin + location.pathname + '#catalogo=' + b64;
+  const zona = document.getElementById('catLinkZona');
+  if (!zona) return;
+  zona.innerHTML = '<div class="link-caja"><input id="catLink" type="text" readonly value="' + esc(url) + '"><button type="button" class="btn btn-gris btn-chico" id="catCopiar">📋</button></div>' +
+    '<p class="mini" style="margin:6px 0 0">Si tu catálogo es grande, el link será largo. Compártelo por WhatsApp o correo.</p>';
+  document.getElementById('catCopiar').onclick = () => {
+    const inp = document.getElementById('catLink');
+    inp.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link copiado 📋', 'ok'), () => toast('Copia el link manualmente'));
+    else { try { document.execCommand('copy'); toast('Link copiado 📋', 'ok'); } catch (e) { toast('Copia el link manualmente'); } }
+  };
+}
+function verCatalogoPublico(b64) {
+  let d;
+  try { d = JSON.parse(decodeURIComponent(escape(atob(b64)))); } catch (e) { return false; }
+  if (!d || !Array.isArray(d.p)) return false;
+  document.querySelector('.tabs').style.display = 'none';
+  fab.classList.remove('visible');
+  const prods = d.p;
+  let html = '<div class="cat-card"><h3 style="margin:0 0 4px;font-size:16px">' + esc(d.t || 'Catálogo') + '</h3>' +
+    '<p class="mini" style="margin:0">' + prods.length + ' producto' + (prods.length === 1 ? '' : 's') + ' · precios en soles</p></div>';
+  html += '<div class="cat-grid">';
+  prods.forEach(p => {
+    const v = p.v || {};
+    const tags = [].concat(v.colores || [], v.tallas || [], v.presentaciones || []).slice(0, 4).map(x => '<span class="var-tag">' + esc(x) + '</span>').join('');
+    html += '<div class="cat-item"><div class="ci-img">' + (p.f ? '<img src="' + p.f + '" alt="' + esc(p.n) + '">' : '🛍️') + '</div>' +
+      '<div class="ci-info"><div class="ci-nom">' + esc(p.n) + '</div><div class="ci-precio">' + money(p.pr) + '</div>' +
+      '<div class="ci-meta">' + esc(p.c) + (p.s ? ' · disponible' : ' · agotado') + '</div>' + (tags ? '<div class="ci-var">' + tags + '</div>' : '') + '</div></div>';
+  });
+  html += '</div><p class="credito">Creado por Alekiix</p>';
+  view.innerHTML = html;
+  return true;
+}
+
+/* ===== Render general ===== */
+const view = document.getElementById('view');
+const fab = document.getElementById('fab');
+function render() {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('activo', b.dataset.tab === tab));
+  fab.classList.toggle('visible', tab === 'inventario');
+  if (tab === 'inventario') view.innerHTML = renderInventario();
+  else if (tab === 'ventas') view.innerHTML = renderVentas();
+  else if (tab === 'cotizaciones') view.innerHTML = renderCotizaciones();
+  else if (tab === 'catalogo') view.innerHTML = renderCatalogo();
+  else if (tab === 'resumen') view.innerHTML = renderResumen();
+  else view.innerHTML = renderAjustes();
+  enlazar();
+}
+
+function enlazar() {
+  const buscar = document.getElementById('buscar');
+  if (buscar) buscar.oninput = e => {
+    busqueda = e.target.value;
+    const pos = buscar.selectionStart;
+    render();
+    const b2 = document.getElementById('buscar');
+    if (b2) { b2.focus(); try { b2.setSelectionRange(pos, pos); } catch (e) {} }
+  };
+  view.querySelectorAll('[data-editar]').forEach(b => b.onclick = () => abrirFormProducto(b.dataset.editar));
+  view.querySelectorAll('[data-eliminar]').forEach(b => b.onclick = () => eliminarProducto(b.dataset.eliminar));
+  const btnAgregar = document.getElementById('btnAgregar');
+  if (btnAgregar) btnAgregar.onclick = () => {
+    const id = document.getElementById('selProd').value;
+    const cant = parseInt(document.getElementById('inpCant').value, 10);
+    const p = prodPorId(id);
+    if (!p) return toast('Elige un modelo', 'error');
+    if (!(cant >= 1)) return toast('La cantidad debe ser 1 o más', 'error');
+    const ya = carrito.find(c => c.id === id);
+    const totalCant = (ya ? ya.cantidad : 0) + cant;
+    if (totalCant > p.stock) return toast('Solo hay ' + p.stock + ' en almacén de ' + p.nombre, 'error');
+    if (ya) ya.cantidad = totalCant; else carrito.push({ id, cantidad: cant });
+    render();
+  };
+  view.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { carrito.splice(Number(b.dataset.quitar), 1); render(); });
+  const btnRegistrar = document.getElementById('btnRegistrar');
+  if (btnRegistrar) btnRegistrar.onclick = registrarVenta;
+  view.querySelectorAll('[data-anular]').forEach(b => b.onclick = () => anularVenta(b.dataset.anular));
+  const cotAgregar = document.getElementById('cotAgregar');
+  if (cotAgregar) cotAgregar.onclick = () => {
+    const id = document.getElementById('cotProd').value;
+    const cant = parseInt(document.getElementById('cotCant').value, 10);
+    const p = prodPorId(id);
+    if (!p) return toast('Elige un producto', 'error');
+    if (!(cant >= 1)) return toast('La cantidad debe ser 1 o más', 'error');
+    const ya = cotItems.find(c => c.id === id);
+    if (ya) ya.cantidad += cant; else cotItems.push({ id, cantidad: cant, precio: p.precio });
+    render();
+  };
+  view.querySelectorAll('[data-cotquitar]').forEach(b => b.onclick = () => { cotItems.splice(Number(b.dataset.cotquitar), 1); render(); });
+  const cotGuardar = document.getElementById('cotGuardar');
+  if (cotGuardar) cotGuardar.onclick = guardarCotizacion;
+  view.querySelectorAll('[data-cotpdf]').forEach(b => b.onclick = () => imprimirCotizacion(b.dataset.cotpdf));
+  view.querySelectorAll('[data-cotpagar]').forEach(b => b.onclick = () => {
+    const c = (state.cots || []).find(x => x.id === b.dataset.cotpagar);
+    if (!c) return;
+    c.estado = c.estado === 'pagada' ? 'pendiente' : 'pagada';
+    guardar(); toast(c.estado === 'pagada' ? 'Marcada como pagada ✅' : 'Marcada como pendiente'); render();
+  });
+  view.querySelectorAll('[data-cotborrar]').forEach(b => b.onclick = () => confirmar('Se eliminará esta cotización.', () => {
+    state.cots = (state.cots || []).filter(x => x.id !== b.dataset.cotborrar); guardar(); render();
+  }));
+  const catBuscarEl = document.getElementById('catBuscar');
+  if (catBuscarEl) catBuscarEl.oninput = e => { catBusq = e.target.value; render(); };
+  view.querySelectorAll('[data-fcolor]').forEach(b => b.onclick = () => { filtroCat.color = b.dataset.fcolor; render(); });
+  view.querySelectorAll('[data-ftalla]').forEach(b => b.onclick = () => { filtroCat.talla = b.dataset.ftalla; render(); });
+  view.querySelectorAll('[data-fpres]').forEach(b => b.onclick = () => { filtroCat.pres = b.dataset.fpres; render(); });
+  const catGenerar = document.getElementById('catGenerar');
+  if (catGenerar) catGenerar.onclick = generarLinkCatalogo;
+  const btnExportar = document.getElementById('btnExportar');
+  if (btnExportar) btnExportar.onclick = exportarDatos;
+  const btnImportar = document.getElementById('btnImportar');
+  if (btnImportar) btnImportar.onclick = () => document.getElementById('fileImport').click();
+  const fileImport = document.getElementById('fileImport');
+  if (fileImport) fileImport.onchange = () => {
+    const f = fileImport.files && fileImport.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result);
+        if (!d || !Array.isArray(d.productos) || !Array.isArray(d.ventas)) throw new Error('formato');
+        state = d; guardar(); toast('Datos importados ✅', 'ok'); render();
+      } catch (e) { toast('Archivo no válido', 'error'); }
+    };
+    fr.readAsText(f);
+  };
+  const btnDemo = document.getElementById('btnDemo');
+  if (btnDemo) btnDemo.onclick = () => {
+    if (state.productos.length) confirmar('Se agregarán 4 modelos de ejemplo a tu inventario actual.', cargarDemo);
+    else cargarDemo();
+  };
+  const btnBorrar = document.getElementById('btnBorrar');
+  if (btnBorrar) btnBorrar.onclick = () => confirmar('Se borrarán TODOS los productos y ventas de esta cuenta. No se puede deshacer.', () => {
+    state = { productos: [], ventas: [] }; carrito = []; guardar(); toast('Datos borrados'); render();
+  });
+  const btnCopiar = document.getElementById('btnCopiarCod');
+  if (btnCopiar) {
+    api('/invitacion', 'GET').then(d => { const el = document.getElementById('codigoInv'); if (el) el.textContent = d.codigo; }).catch(() => {});
+    btnCopiar.onclick = () => {
+      const c = document.getElementById('codigoInv').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(c).then(() => toast('Código copiado 📋', 'ok'), () => {});
+      else toast('Tu código es ' + c, 'ok');
+    };
+    const btnNuevo = document.getElementById('btnNuevoCod');
+    if (btnNuevo) btnNuevo.onclick = () => confirmar('El código anterior dejará de funcionar para unirse.', async () => {
+      try { const d = await api('/invitacion', 'POST'); const el = document.getElementById('codigoInv'); if (el) el.textContent = d.codigo; toast('Código nuevo listo ♻️', 'ok'); }
+      catch (e) { toast(e.message, 'error'); }
+    });
+    const btnUnirse = document.getElementById('btnUnirse');
+    if (btnUnirse) btnUnirse.onclick = async () => {
+      const cod = (document.getElementById('inpCodigo').value || '').trim().toUpperCase();
+      if (!cod) return toast('Escribe el código', 'error');
+      try {
+        const d = await api('/unirse', 'POST', { codigo: cod });
+        aplicarRemoto(d);
+        render(); toast('¡Te uniste a la cuenta! 🔗', 'ok');
+      } catch (e) { toast(e.message, 'error'); }
+    };
+  }
+  const btnCerrar = document.getElementById('btnCerrarSesion');
+  if (btnCerrar) btnCerrar.onclick = cerrarSesion;
+}
+
+/* ===== Cuentas ===== */
+function pintarChip() { const c = document.getElementById('userChip'); if (c) c.textContent = sesion ? '👤 ' + sesion.nombre : ''; }
+function renderAuth() {
+  document.querySelector('.tabs').style.display = 'none';
+  fab.classList.remove('visible');
+  const esLogin = authModo === 'login';
+  view.innerHTML = '<div class="auth"><h2>🛍️ Aleasy Stock</h2>' +
+    '<p class="mini">Tu inventario y tus ventas, desde el celular.</p>' +
+    '<div class="card"><div class="auth-tabs">' +
+      '<button type="button" class="btn ' + (esLogin ? 'activo' : 'btn-gris') + '" id="tabLogin">Iniciar sesión</button>' +
+      '<button type="button" class="btn ' + (!esLogin ? 'activo' : 'btn-gris') + '" id="tabReg">Crear cuenta</button></div>' +
+      (!esLogin ? '<label class="lbl">Nombre</label><input id="aNombre" type="text" placeholder="Tu nombre" autocomplete="name">' : '') +
+      '<label class="lbl">Correo electrónico</label><input id="aEmail" type="email" inputmode="email" placeholder="tucorreo@ejemplo.com" autocomplete="email">' +
+      '<label class="lbl">Contraseña</label><input id="aPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="' + (esLogin ? 'current-password' : 'new-password') + '">' +
+      '<div class="auth-msg" id="authMsg"></div>' +
+      '<button type="button" class="btn btn-primario btn-bloque" id="authGo">' + (esLogin ? 'Entrar' : 'Crear mi cuenta') + '</button>' +
+      '<p class="mini">Cada cuenta tiene su propio inventario. Varias personas pueden compartir una cuenta con un código.</p></div></div>';
+  document.getElementById('tabLogin').onclick = () => { authModo = 'login'; renderAuth(); };
+  document.getElementById('tabReg').onclick = () => { authModo = 'registro'; renderAuth(); };
+  const go = async () => {
+    const email = document.getElementById('aEmail').value.trim();
+    const pass = document.getElementById('aPass').value;
+    const nombreEl = document.getElementById('aNombre');
+    const msg = document.getElementById('authMsg'); msg.textContent = '';
+    if (!email || !pass) { msg.textContent = 'Completa correo y contraseña'; return; }
+    if (!esLogin && !nombreEl.value.trim()) { msg.textContent = 'Escribe tu nombre'; return; }
+    const btn = document.getElementById('authGo'); btn.disabled = true; btn.textContent = 'Un momento…';
+    try {
+      const d = esLogin ? await api('/login', 'POST', { email, password: pass })
+        : await api('/registro', 'POST', { nombre: nombreEl.value.trim(), email, password: pass });
+      sesion = { token: d.token, nombre: d.nombre, email: d.email };
+      localStorage.setItem(SKEY, JSON.stringify(sesion));
+      modoServidor = true; aplicarRemoto(d);
+      tab = 'inventario';
+      toast(esLogin ? '¡Bienvenido de nuevo, ' + sesion.nombre + '! 👋' : '¡Cuenta creada! 🎉', 'ok');
+      render(); conectarSSE();
+    } catch (e) {
+      btn.disabled = false; btn.textContent = esLogin ? 'Entrar' : 'Crear mi cuenta';
+      msg.textContent = e.message || 'No se pudo conectar con el servidor';
+    }
+  };
+  document.getElementById('authGo').onclick = go;
+  document.getElementById('aPass').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+async function cerrarSesion() {
+  try { await api('/logout', 'POST'); } catch (e) {}
+  if (sse) { try { sse.close(); } catch (e) {} sse = null; }
+  sesion = null; modoServidor = false; localStorage.removeItem(SKEY);
+  state = { productos: [], ventas: [] }; baseServidor = { productos: [], ventas: [] }; carrito = [];
+  render();
+}
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); window.scrollTo(0, 0); });
+fab.onclick = () => abrirFormProducto(null);
+
+const _render = render;
+render = function () {
+  if (modoServidor && !sesion) { renderAuth(); return; }
+  document.querySelector('.tabs').style.display = '';
+  _render();
+  pintarChip();
+};
+/* ===== Modo local: sin servidor, sin cuentas ===== */
+modoServidor = false;
+sesion = null;
+if (!state.cots) state.cots = [];
+const hash = location.hash || '';
+if (hash.indexOf('#catalogo=') === 0 && verCatalogoPublico(hash.slice(10))) {
+  /* catálogo compartido: se muestra solo, sin inventario */
+} else {
+  render();
+}
+
+})();
+</script>
+</body>
+</html>
